@@ -164,4 +164,22 @@ import {MatMenuModule} from '@angular/material/menu';
   ...
 })
 ```
-Selanjutnya 
+Selanjutnya tambahkan kode `mat-list` ke dalam **app.component.html**
+```
+<mat-list>
+        <mat-list-item>
+          ...
+          .
+          .
+          <button mat-icon-button [matMenuTriggerFor]="menu">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item>Detail</button>
+            <button mat-menu-item>Edit</button>
+            <button mat-menu-item>Delete</button>
+          </mat-menu>
+        </mat-list-item>
+</mat-list>
+```
+Untuk tampilan web nya, sekarang menjadi seperti ini. 
