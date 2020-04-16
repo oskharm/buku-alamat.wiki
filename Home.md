@@ -183,3 +183,264 @@ Selanjutnya tambahkan kode `mat-list` ke dalam **app.component.html**
 </mat-list>
 ```
 Untuk tampilan web nya, sekarang menjadi seperti ini. 
+![8](https://user-images.githubusercontent.com/62317015/79470390-8619ac80-802b-11ea-84d3-82b2fd7021fe.PNG)
+
+### 6. Membuat Dialog Penambahanan Alamat
+Aplikasi yang kita buat menggunakan MatDialog unutuk menambahkan data baru. Tampilan yang akan dibuat adalah seperti gambar berikut:
+
+![9](https://user-images.githubusercontent.com/62317015/79477254-355a8180-8034-11ea-81d3-5d80e9e91f7f.PNG)
+
+Untuk menambahkan dan membuat dialog pada aplikasi, maka import terlebih dahulu modul `MatDialog`, `MatFormField`, `MatInput` ke dalam **app.module.ts**
+
+```
+import {MatDialogModule} from '@angular/material/dialog';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+...
+ @NgModule({
+  ...
+  imports: [
+    ...
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    ...
+  ],
+ ...
+ })
+```
+
+Lalu membuat komponen baru untuk membuat desain dialog, 
+masukkan perintah berikut pada terminal
+
+```
+ng generate component tambah-alamat
+```
+![10](https://user-images.githubusercontent.com/62317015/79478709-ef9eb880-8035-11ea-85c4-19f5cce09fc1.png)
+
+Setelah proses pembuatan komponen telah selesai, maka akan terbuata secara otomatis sistem Angular juga menambahkan kode baru pada **app.module.**. Kode baru tersebut adalah
+```
+...
+ import { TambahAlamatComponent } from './tambah-alamat/tambah-alamat.component';
+ @NgModule({
+  declarations: [
+    AppComponent,
+    TambahAlamatComponent
+  ],
+  ...
+ })
+```
+
+Setelah itu kita juga harus menambahkan komponen `EntryComponent` pada **app.module.ts**.
+```
+ @NgModule({
+ ...
+ entryComponents:[
+    TambahAlamatComponent
+  ]
+  ...
+  })
+```
+
+Selanjutnya yaitu membuat desain untuk menambahkan alamat baru pada `tamabah-alamat/tambah-alamat.component.html. Kode tersebut adalah
+
+```
+ <h3 mat-dialog-title>Tambah Alamat Baru</h3>
+<div mat-dialog-content>
+    <mat-form-field style="width: 100%;">
+        <mat-label>Nama</mat-label>
+        <input matInput >
+    </mat-form-field>
+
+    <mat-form-field style="width: 100%;">
+        <mat-label>Alamat</mat-label>
+        <input matInput >
+    </mat-form-field>
+
+    <mat-form-field style="width: 100%;">
+        <mat-label>Kota</mat-label>
+        <input matInput >
+    </mat-form-field>
+
+    <mat-form-field style="width: 100%;">
+        <mat-label>Propinsi</mat-label>
+        <input matInput >
+    </mat-form-field>
+
+    <mat-form-field style="width: 100%;">
+        <mat-label>Kode Pos</mat-label>
+        <input matInput >
+    </mat-form-field>
+
+    <mat-form-field style="width: 100%;">
+        <mat-label>Nomer HP</mat-label>
+        <input matInput >
+    </mat-form-field>
+
+    <mat-form-field style="width: 100%;">
+        <mat-label>Email</mat-label>
+        <input matInput >
+    </mat-form-field>
+</div>
+<mat-dialog-actions>
+    <span class="spacer"></span>
+    <button mat-button mat-dialog-close>Batal</button>    
+    <button mat-raised-button color="primary" [mat-dialog-close]="true">Simpan</button>
+  </mat-dialog-actions>
+```
+
+Langkah selanjutnya adalah menambahkan perintah untuk menampilkan popup dialog dengan cara menambahkan kode pada **app.component.ts** sebagai berikut:
+
+```
+import { Component } from '@angular/core';
+//import modul dialog
+import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
+//import halaman dialog yang sudah dibuat pada tahap sebelumnya
+import {TambahAlamatComponent} from './tambah-alamat/tambah-alamat.component';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.css']
+})
+export class AppComponent {
+  title = 'buku-alamat';
+  constructor(
+    public dialog:MatDialog //menambahkan variabel dialog
+    ){}
+    //fungsi untuk menampilkan dialog penambahan alamat baru
+    buatAlamat()
+    {
+      const dialogRef = this.dialog.open(TambahAlamatComponent, {
+        width: '450px',      
+      });
+      dialogRef.afterClosed().subscribe(result => {
+        console.log('Dialog ditutup');     
+      });
+      }
+}
+```
+
+Kode diatas merupakan perintah untuk memanggil `tambahAlamatComponent` yang akan ditampilkan ke dalam dialog.
+
+Selanjutnya kita akan menambahkan trigger pada button **tambah alamat** yang menggunakan fungsi `buatAlamat()` yang telah dibuat sebelumnya. 
+Kode trigger tersebut adalah seperti dibawah ini.
+
+```
+<mat-toolbar color="primary">
+  <span>
+    Aplikasi Buku Alamat
+  </span>
+  <span class="spacer"></span>
+  <button mat-button (click)="buatAlamat()">Tambah Alamat</button>
+</mat-toolbar>
+```
+
+### 6. Membuat Dialog Detail Alamat
+Tujuan Dialog detail alamat adalah untuk menampilkan data alamat secara detail. Pada dasarnya prosesnya sama seperti membuat komponen tambah alamat.
+Langkah pertama ada membuat komponent detail alamat dengan mengetikkan perintah berikut:
+```
+ng generate component detail-alamat
+```
+
+![11](https://user-images.githubusercontent.com/62317015/79512398-8f2a6e00-806b-11ea-803a-115e491c627b.png)
+
+Kemudian tambahkan kode html berikut ini pada `detail-alamat.component.html`.
+
+```
+<h3 mat-dialog-title>Haryanto Effendi</h3>
+<div mat-dialog-content>
+<mat-list>
+    <h3 matSubheader>Detail Alamat</h3>
+    <mat-list-item>
+        <mat-icon matListIcon>call</mat-icon>
+        <h3 mat-line>087730300127</h3>
+        <mat-divider></mat-divider>
+    </mat-list-item>
+    <mat-list-item>
+        <mat-icon matListIcon>email</mat-icon>
+        <h3 mat-line>email@domain.com</h3>
+        <mat-divider></mat-divider>
+    </mat-list-item>
+    <mat-list-item>
+        <mat-icon matListIcon>place</mat-icon>
+        <h3 mat-line>Jl. Gaza no 34</h3>
+        <p mat-line>Kota Yogyakarta</p>
+        <p mat-line>Daerah Istimewa Yogyakarta</p>
+        <mat-divider></mat-divider>
+    </mat-list-item>
+</mat-list>
+</div>
+<mat-dialog-actions>
+    <span class="spacer"></span>
+    <button mat-button mat-dialog-close>Tutup</button>
+  </mat-dialog-actions>
+```
+
+Setelah itu tambahkan komponen `DetailAlamatComponent`
+ke dalam **app.module.ts** pada bagian `entryComponents`.
+
+```
+.
+.
+entryComponents:[
+    TambahAlamatComponent,
+    DetailAlamatComponent
+  ],
+.
+.
+```
+
+Langkah selanjutnya adalah masukkan komponen `detailAlamatComponent` ke dalam **app.component.ts** dan buatlah fungsi untuk menampilan dialog dengan kode sebagai berikut:
+
+```
+...
+import {DetailAlamatComponent} from './detail-alamat/detail-alamat.component';
+...
+export class AppComponent {
+  constructor(public dialog:MatDialog){}
+  ...
+  //membuka dialog detail alamat
+	  detailAlamat()
+	  {
+	    const dialogRef = this.dialog.open(DetailAlamatComponent, {
+	      width: '450px',      
+	    });	
+	    dialogRef.afterClosed().subscribe(result => {
+	      console.log('The dialog was closed');     
+	    });
+	  }
+}
+```
+
+Setelah itu panggil fungsi `detailAlamat()` di dalam tag button **Detail** pada **app.component.html**/
+
+```
+...
+  <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="detailAlamat()">Detail</button>
+            <button mat-menu-item>Edit</button>
+            <button mat-menu-item>Delete</button>
+ </mat-menu>
+ ...
+```
+
+Berikut adalah tampilan dari menu Edit.
+
+![12](https://user-images.githubusercontent.com/62317015/79514678-f72f8300-8070-11ea-9de7-17838d543101.PNG)
+
+### Membuat Dialog KOnfirmasi Hapus Data
+Dialog konfirmasi hapus data bertujuan untuk memastikan bahwa pengguna akan mengahpus sebuah data.
+Untuk langkah pertama yaitu membuat komponen dialog-konfirmasi dengan mengetikkan perintah sebagai berikut:
+
+```
+ng generate component dialog-konfirmasi
+```
+
+
+
+
+ 
+
+
+
