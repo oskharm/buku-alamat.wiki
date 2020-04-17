@@ -437,10 +437,77 @@ Untuk langkah pertama yaitu membuat komponen dialog-konfirmasi dengan mengetikka
 ng generate component dialog-konfirmasi
 ```
 
+![13](https://user-images.githubusercontent.com/62317015/79517927-d586c980-8079-11ea-820a-edfea790206d.png)
 
 
+Setelah itu, tambahkan komponen `dialogKonfirmasiComponent` pada atribut `entryComponent` yang berada di **app.module.ts**.
+Kemudian import `dialogKonfirmasiComponent` pada **app.component.ts** dan buatlah fungsi untuk menampilkan dialog konfirmasi sebagai berikut:
 
+```
+...
+ import {DialogKonfirmasiComponent} from './dialog-konfirmasi/dialog-konfirmasi.component';
+ .
+ .
+ ...
+ konfirmasiHapus()
+ {
+		const dialogRef = this.dialog.open(DialogKonfirmasiComponent, {
+			width: '450px',      
+		});
+		dialogRef.afterClosed().subscribe(result => {
+			if(result == true)
+			{
+				console.log('Menghapus data');
+			}
+		});
+ }
+ ...
+```
+
+Langkah selanjutnya adalah menambahkan kode html seperti berikut pada `dialog-konfirmasi.dialog-konfirmasi.html`.
+
+```
+<div mat-dialog-content>   
+<p>Apakah Anda yakin akan menghapus data?</p>
+</div>
+<mat-dialog-actions>
+    <span class="spacer"></span>
+    <button mat-button mat-dialog-close>Batal</button>    
+    <button mat-raised-button color="warn" (click)="konfirmasi()">Ya, hapus!</button>
+</mat-dialog-actions>
+``` 
  
+Lalu tambahkan fungsi `konfirmasi()` pada `dialog-konfirmasi/dialog-konfirmasi.component.ts`
+
+```
+ ...
+ import { MatDialogRef} from '@angular/material/dialog';
+ .
+ .
+ .
+ constructor(
+    public dialogRef:MatDialogRef<DialogKonfirmasiComponent>
+  ) { }
+ konfirmasi()
+  {
+    	this.dialogRef.close(true);
+  }
+```
+
+Kode fungsi diatas berfungsi untuk memberikan nilai true pada saat pengguna mengklik tombol hapus.
+Langkah terakhir yaitu menambahkan trigger `konfirmasiHapus` ke dalam list menu delete pada **app.component.html**
+
+```
+...
+  <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="detailAlamat()">Detail</button>
+            <button mat-menu-item>Edit</button>
+            <button mat-menu-item (click)="konfirmasiHapus()">Delete</button>
+ </mat-menu>
+ ...
+```
+
+Berikut adalah tampilan dari dialog-konfirmasi:
 
 
 
