@@ -429,7 +429,7 @@ Berikut adalah tampilan dari menu Edit.
 
 ![12](https://user-images.githubusercontent.com/62317015/79514678-f72f8300-8070-11ea-9de7-17838d543101.PNG)
 
-### Membuat Dialog KOnfirmasi Hapus Data
+#### Membuat Dialog KOnfirmasi Hapus Data
 Dialog konfirmasi hapus data bertujuan untuk memastikan bahwa pengguna akan mengahpus sebuah data.
 Untuk langkah pertama yaitu membuat komponen dialog-konfirmasi dengan mengetikkan perintah sebagai berikut:
 
@@ -508,6 +508,121 @@ Langkah terakhir yaitu menambahkan trigger `konfirmasiHapus` ke dalam list menu 
 ```
 
 Berikut adalah tampilan dari dialog-konfirmasi:
+
+![14](https://user-images.githubusercontent.com/62317015/79518474-61e5bc00-807b-11ea-8498-d6f86698ed7f.PNG)
+
+### 8. Membuat API Menggunakan CodeIgniter
+API (Application Programming Interface) ini digunakan untuk media komunikasi antara aplikasi Angular dengan database. Hal ini dilakukan karena Angular tidak dapat berkomunikasi secara langsung dengan SQL database yang ada pada server. API bertugas untuk mengambil, menyimpan, memperbarui, atau menghapus data dari database jika ada permintaan dari aplikasi angular untuk kemudian memberikan respon kepada aplikasi Angular tentang permintaan yang dikirim.
+
+#### Instalasi CodeIgniter
+Langkah pertama pada saat installasi CodeIgniter adalah mengunduh CodeIgniter yang sudah dikonfigurasi di repositori github `https://github.com/faridsurya/restapi_codeigniter3` , lalu ekstrak file nya ke direktori `xampp/htdocs` dan beri ubah namanya menjadi `rest-api`.
+Setelah itu, kita harus memasang modul `http` pada **app.module.ts** seperti berikut:
+
+```
+...
+import { HttpClientModule } from '@angular/common/http';
+.
+.
+.
+@NgModule({
+  declarations: [
+    AppComponent,
+    TambahAlamatComponent,
+    DetailAlamatComponent,
+    DialogKonfirmasiComponent
+  ],
+  imports: [
+    BrowserModule,
+    AppRoutingModule,
+    BrowserAnimationsModule,
+    HttpClientModule, //tambahan modul baru
+    ...
+  ],
+  providers: [],
+  bootstrap: [AppComponent],
+  entryComponents:[
+    TambahAlamatComponent,
+    DetailAlamatComponent,
+    DialogKonfirmasiComponent
+  ]
+})
+export class AppModule { }
+```
+
+Langkah selanjutnya adalah membuat `api.service.ts` dengan memasukkan perintah seperti berikut:
+
+```
+ng g api.service
+```
+
+![15](https://user-images.githubusercontent.com/62317015/79529002-b6963080-8095-11ea-9892-e73390d537a4.png)
+
+Jika sudah, maka otomatis akan terbuat file **api.service.ts**. Lalu tambahkan kode seperti berikut di **api.service.ts**.
+
+```
+import { Injectable } `from` '@angular/core';
+import { HttpClient } from '@angular/common/http';
+@Injectable({
+  providedIn: 'root'
+})
+export class ApiService {
+
+  constructor(private http: HttpClient) { }
+}
+```
+
+Selanjutnya adalah membuat fungsi pada **api.service.ts** seperti kode berikut:
+
+```
+ ...
+  export class ApiService {
+  constructor(private http: HttpClient) { }
+  apiUrl:any='http://localhost/rest-api/index.php/api/';
+  status()
+  {
+      return this.http.get(this.apiUrl+'status');
+  }
+  }
+```
+
+Setelah itu, memanggil data pada server dengan menambahkan kode seperti berikut di komponen `app.component.ts`. 
+
+```
+...
+ import {ApiService} from './api.service'; //kode tambahan
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.css']
+})
+export class AppComponent {
+  constructor(
+    public dialog:MatDialog,
+    public api:ApiService
+    )
+  {
+    this.getData(); //kode tambahan
+  } 
+    //mengambil data pada server (kode tambahan)
+	getData()
+	{
+		this.api.status().subscribe(res=>{
+			console.log(res);
+		})
+	}
+  .
+  .
+  .
+ }
+```
+
+Kode `this.getData()` akan mengeksekusi fungsi `getData()`. Fungsi tersebut memanggil `this.api` yang sudah dibuat. Service yang dipanggil pada fungsi tersebut adalah fungsi status() yang memanggil data dari server http://localhost/rest-api/index.php/api/status .
+
+Selanjutnya, jalankan aplikasi Angular dan juga xampp. Periksa pada console bagian network, jika tampilan status `OK` maka menunjukkan bahwa permintaan data pada Angular sudah berjalan dengan memperoleh response dari server.
+
+
+
+
 
 
 
