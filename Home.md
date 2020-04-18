@@ -620,9 +620,126 @@ Kode `this.getData()` akan mengeksekusi fungsi `getData()`. Fungsi tersebut mema
 
 Selanjutnya, jalankan aplikasi Angular dan juga xampp. Periksa pada console bagian network, jika tampilan status `OK` maka menunjukkan bahwa permintaan data pada Angular sudah berjalan dengan memperoleh response dari server.
 
+![16](https://user-images.githubusercontent.com/62317015/79623345-f288ce80-8145-11ea-96d1-7d58a8c7fcb9.png)
 
 
+### 8. Menampilkan Data Server
+Langkah pertama adalah membuat database melalui `localhost/phpmyadmin` atau bisa juga menggunakan `SQLyog` dengan nama database `buku_alamat` dan nama table `alamat`. Berikut adalah atribut pada table `alamat`
 
+![17](https://user-images.githubusercontent.com/62317015/79624824-ab530b80-814e-11ea-96f4-68d2d8283fd1.PNG)
 
+Isikan value terserah seperti berikut
 
+![18](https://user-images.githubusercontent.com/62317015/79624933-7d21fb80-814f-11ea-911d-2a81531377dd.PNG)
 
+Langkah selanjutnya adalah kita perlu menyiapkan data API CodeIgniter agar API yang kita buat dapat membaca data yang tersimpan dalam database Mysql. Maka dari itu kita harus melakukan konfigurasi pada `rest-api/application/config/database.php`. Pada kode database, isikan dengan nama database yang telah kita buat.
+
+```
+$db['default'] = array(
+	'dsn'	=> '',
+	'hostname' => 'localhost',
+	'username' => 'root',
+	'password' => '',
+	'database' => 'buku_alamat',
+	'dbdriver' => 'mysqli',
+	'dbprefix' => '',
+	'pconnect' => FALSE,
+	'db_debug' => (ENVIRONMENT !== 'production'),
+	'cache_on' => FALSE,
+	'cachedir' => '',
+	'char_set' => 'utf8',
+	'dbcollat' => 'utf8_general_ci',
+	'swap_pre' => '',
+	'encrypt' => FALSE,
+	'compress' => FALSE,
+	'stricton' => FALSE,
+	'failover' => array(),
+	'save_queries' => TRUE
+);
+```
+
+#### Menampilkan Data pada Aplikasi Angular.
+Sekarang kita akan menampilkan data yang tersedia di API pada daftar alamat. 
+Langkah pertama adalah tambahkan fungsi berikut ini pada 
+**api.service.ts** sehingga kode nya seperti ini.
+
+```
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+@Injectable({
+  providedIn: 'root'
+})
+export class ApiService {
+  apiUrl:any='http://localhost/rest-api/index.php/api/';
+  constructor(private http: HttpClient) { }
+  status()
+  {
+      return this.http.get(this.apiUrl+'status');
+  }
+  baca()
+  {
+    return this.http.get(this.apiUrl+'data');
+  }  
+}
+```
+
+Langkah kedua yaitu update **app.component.ts** menjadi seperti berikut:
+
+```
+//Sebelum
+  getData()
+  {
+    this.api.status().subscribe(res=>{
+      console.log(res);
+    })
+  }
+ //ganti menjadi
+  dataAlamat:any=[];
+  getData()
+  {
+    this.api.baca().subscribe(res=>{
+      this.dataAlamat=res;
+    })
+  }
+```
+
+Setelah itu jalankan aplikasi Angularnya lalu perhatikan pada console network pada bagian **data** maka akan muncul data yang telah kita buat pada database.
+
+![19](https://user-images.githubusercontent.com/62317015/79625277-18b46b80-8152-11ea-8125-84a9612e47c9.PNG)
+
+Gambar diatas merupakan respon data yang dihasilkan oleh fungsi `getData()`.
+Selanjutnya kita akan menampilkan data tersebut ke dalam UI aplikasi dengan cara sesuaikan kodenya sehingga seperti berikut pada **app.component.html**
+
+```
+ .
+ .
+ ...
+  <mat-list>
+        <mat-list-item *ngFor="let item of dataAlamat">
+          <img matListAvatar src="assets/avatar.png" alt="...">
+          <h3 matLine> {{item.nama}} </h3>
+          <p matLine>
+          {{item.kota}}           
+          </p>
+          <p matLine>
+            {{item.email}}
+          </p>
+          <button mat-icon-button [matMenuTriggerFor]="menu">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="detailAlamat()">Detail</button>
+            <button mat-menu-item>Edit</button>
+            <button mat-menu-item (click)="konfirmasiHapus()">Delete</button>
+          </mat-menu>
+        </mat-list-item>
+      </mat-list>
+ ...
+```
+
+Berikut adalah tampilan pada aplikasi Angular
+
+![20](https://user-images.githubusercontent.com/62317015/79625427-5d8cd200-8153-11ea-8879-43c712085c22.PNG)
+
+### 9. Menambahkan Data Baru 
+Pada kali ini kita akan 
