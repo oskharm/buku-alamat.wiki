@@ -742,4 +742,8 @@ Berikut adalah tampilan pada aplikasi Angular
 ![20](https://user-images.githubusercontent.com/62317015/79625427-5d8cd200-8153-11ea-8879-43c712085c22.PNG)
 
 ### 9. Menambahkan Data Baru 
-Pada kali ini kita akan 
+Pada kali ini kita akan memanfaatkan dialog tambah alamat untuk menambahkan data baru pada database.
+Langkah pertama adalah tambahkan fungsi `simpan(data)` pada file **api.service.ts**
+
+```
+`
