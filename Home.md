@@ -1017,6 +1017,7 @@ Selanjutnya pada **api.service.ts** tambahkan fungsi `ubah(data)`
 ubah(data){
     return this.http.put(this.apiUrl+'data/' + data.id, data);
   }
+```
 
 Variabel `data` akan diisi oleh data detail alamat jika nilai variabel `itemData` bernilai null. Kita juga perlu melakukan modifikasi juga terhadap file **app.component.ts** untuk fungsi `buatAlamat()` agar fungsi `simpan(data)` memiliki dua fungsi yakni menambahkan data baru atau memperbarui data yang sudah ada.
 
