@@ -917,4 +917,159 @@ object `data : any` merupakan varianle yang dapat dibaca pada komponent html.
 Kemudian sesuaikan kode pada **detail-alamat.component.html sebagai berikut.
 
 ```
+<h3 mat-dialog-title>{{data.nama}}</h3>
+<div mat-dialog-content>
+<mat-list>
+    <h3 matSubheader>Detail Alamat</h3>
+    <mat-list-item>
+        <mat-icon matListIcon>call</mat-icon>
+        <h3 mat-line>{{data.hp}}</h3>
+        <mat-divider></mat-divider>
+    </mat-list-item>
+    <mat-list-item>
+        <mat-icon matListIcon>email</mat-icon>
+        <h3 mat-line>{{data.email}}</h3>
+        <mat-divider></mat-divider>
+    </mat-list-item>
+    <mat-list-item>
+        <mat-icon matListIcon>place</mat-icon>
+        <h3 mat-line>{{data.alamat}}</h3>
+        <p mat-line>{{data.kota}}</p>
+        <p mat-line>{{data.propinsi}}</p>
+        <mat-divider></mat-divider>
+    </mat-list-item>
+</mat-list>
+</div>
+<mat-dialog-actions>
+    <span class="spacer"></span>
+    <button mat-button mat-dialog-close>Tutup</button>
+  </mat-dialog-actions>
+```
+
+`{{data.nama}}` akan menampilkan variabel nama yang diperoleh dari list data. Nama atribut pada objek data merupakan nama atribut yang ada pada database.
+
+Berikut adalah tampilan dari yang telah apa kita buat.
+![21](https://user-images.githubusercontent.com/62317015/79792847-cd7ca180-8379-11ea-8ca5-c86e5dd07464.PNG)
+
+### 11. Memperbarui Data
+
+Untuk memperbarui data kita akan menggunakan UI yang sama dengan tambah data. Kita akan modifikasi kode yang ada pada **tambah-alamat.component.ts**
+
+Langkah pertama kita buka file **app.component.html** dan pastikan pada trigger sudah terdapat fungsi `editAlamat(item)` pada button EDIT.
+Kemudian buka **app.component.ts** dan tambahkan fungsi  `editAlamat(data)  `seperti berikut.
+
+```
+editAlamat(data)
+  {
+    const dialogRef = this.dialog.open(TambahAlamatComponent, {
+      width: '450px',
+      data:data
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      this.getData();    
+    });
+  }
+```
+Kemudian buka **app.tambah-alamat.component.ts*** dan sesuaikan kodenya seperti berikut ini.
+
+
+```
+import { Component, OnInit, Inject } from '@angular/core';
+import { MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
+import {ApiService} from '../api.service';
+
+@Component({
+  selector: 'app-tambah-alamat',
+  templateUrl: './tambah-alamat.component.html',
+  styleUrls: ['./tambah-alamat.component.css']
+})
+export class TambahAlamatComponent implements OnInit {
+
+  constructor(public api:ApiService, public dialogRef:MatDialogRef<TambahAlamatComponent>, @Inject(MAT_DIALOG_DATA) public itemData:any) {
+    if(itemData != null)
+      {
+        this.data=itemData;
+      }
+   }
+  data:any={};
+
+  ngOnInit() {
+  }
+  simpan(data)
+  {
+    if(data.id == undefined)
+    {
+      this.api.simpan(data).subscribe(res=>{
+        this.dialogRef.close(true);
+      });
+    }else{
+      this.api.ubah(data).subscribe(res=>{
+        this.dialogRef.close(true);
+      })
+    }
+  }
+}
+```
+
+Selanjutnya pada **api.service.ts** tambahkan fungsi `ubah(data)`
+
+```
+ubah(data){
+    return this.http.put(this.apiUrl+'data/' + data.id, data);
+  }
+
+Variabel `data` akan diisi oleh data detail alamat jika nilai variabel `itemData` bernilai null. Kita juga perlu melakukan modifikasi juga terhadap file **app.component.ts** untuk fungsi `buatAlamat()` agar fungsi `simpan(data)` memiliki dua fungsi yakni menambahkan data baru atau memperbarui data yang sudah ada.
+
+Lalu sesuaikan kode pada fungsi `buatAlamat()` di **app.component.ts**
+
+```
+ {
+    const dialogRef = this.dialog.open(TambahAlamatComponent, {
+      width: '450px',
+      data:null
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      this.getData();
+    });
+  }
+```
+
+### 12. Menghapus Data
+Pada tahap ini kita akan menghapus data kita akan modifikasi fungsi `konfirmasiHapus(id)` yang ada pada **app.component.ts**, sesuaikan dengan kode berikut ini.
+
+```
+hapus(id){
+    return this.http.delete(this.apiUrl+'data/' + id);
+  }
+```
+
+Langkah selanjutnya adalah menambahkan parameter `item.id` pada fungsi `konfirmasiHapus` di button delete pada **app.component.html**
+
+```
+<mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="detailAlamat(item)">Detail</button>
+            <button mat-menu-item (click)="editAlamat(item)">Edit</button>
+            <button mat-menu-item (click)="konfirmasiHapus(item.id)">Delete</button>
+</mat-menu>
+```
+
+Berikut adalah tampilan dari aplikasi angular yang telah kita buat 
+
+![22](https://user-images.githubusercontent.com/62317015/79796829-64e4f300-8380-11ea-89fc-2f3aceac1ca2.PNG)
+
+### 13. Mendistribusikan Aplikasi ke Website
+Apabila fungsi CRUD sudak berhasil berjalan dengan baik, maka bisa kita distribusikan ke website agar bisa dijlankan pada browser
+Langkah pertama yaitu ketikkan perintah 
+```
+ng build --base-href ./
+```
+
+Jika proses sudah selesai, maka akan secara otomatis terbentuk direktori `dist` pada projek aplikasi Angular kita.
+Untuk menjalankan nya, buka direktori dist lalu pindahkan direktori project kita ke di `xampp/htdocs`. 
+Setelah itu, jalankan dengan cara membuka browser lalu mengetikkan `localhost/buku-alamat`. 
+Berikut hasilnya.
+![23](https://user-images.githubusercontent.com/62317015/79797640-cfe2f980-8381-11ea-95b3-d5f5e42b351a.PNG)
+
+
+### Sekian dan terimaksih, semoga bermanfaat.**
 
