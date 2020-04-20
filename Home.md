@@ -746,4 +746,85 @@ Pada kali ini kita akan memanfaatkan dialog tambah alamat untuk menambahkan data
 Langkah pertama adalah tambahkan fungsi `simpan(data)` pada file **api.service.ts**
 
 ```
-`
+simpan(data)
+  {
+    return this.http.post(this.apiUrl+'data',data);
+  }  
+```
+
+Jadi, fungsi `simpan(data)` ini berfungsi untuk mengirimkan data ke server dengan metode `POST`. Data tersebut akan diterima oleh aplikasi API CodeIgnter melalui fungsi `data_post()` pada class **Api.php**
+
+Selanjutnya, sesuaikan kode seperti berikut pada **tambah-alamat.component.ts**
+
+```
+import { Component, OnInit } from '@angular/core';
+import { MatDialogRef} from '@angular/material/dialog';
+import {ApiService} from '../api.service';
+
+@Component({
+  selector: 'app-tambah-alamat',
+  templateUrl: './tambah-alamat.component.html',
+  styleUrls: ['./tambah-alamat.component.css']
+})
+export class TambahAlamatComponent implements OnInit {
+
+  constructor(public api:ApiService, public dialogRef:MatDialogRef<TambahAlamatComponent>) { }
+  data:any={};
+
+  ngOnInit() {
+  }
+  simpan(data)
+  {
+    this.api.simpan(data).subscribe(res=>{
+      this.dialogRef.close(true);
+    })
+  }
+```
+
+Kemudian, sesuaikan kode pada **tambah-alamat.component.html** sehingga seperti berikut ini.
+
+```
+<h3 mat-dialog-title>Tambah Alamat Baru</h3>
+<div mat-dialog-content>
+    <mat-form-field style="width: 100%;">
+        <mat-label>Nama</mat-label>
+        <input matInput [(ngModel)]="data.nama">
+    </mat-form-field>
+
+    <mat-form-field style="width: 100%;">
+        <mat-label>Alamat</mat-label>
+        <input matInput [(ngModel)]="data.alamat">
+    </mat-form-field>
+
+    <mat-form-field style="width: 100%;">
+        <mat-label>Kota</mat-label>
+        <input matInput [(ngModel)]="data.kota">
+    </mat-form-field>
+
+    <mat-form-field style="width: 100%;">
+        <mat-label>Propinsi</mat-label>
+        <input matInput [(ngModel)]="data.propinsi">
+    </mat-form-field>
+
+    <mat-form-field style="width: 100%;">
+        <mat-label>Nomer HP</mat-label>
+        <input matInput [(ngModel)]="data.hp">
+    </mat-form-field>
+
+    <mat-form-field style="width: 100%;">
+        <mat-label>Email</mat-label>
+        <input matInput [(ngModel)]="data.email">
+    </mat-form-field>
+</div>
+<mat-dialog-actions>
+    <span class="spacer"></span>
+    <button mat-button mat-dialog-close>Batal</button>    
+    <button mat-raised-button color="primary" (click)="simpan(data)">Simpan</button>
+  </mat-dialog-actions>
+```
+
+Oh iya, jangan lupa tambahkan fungsi trigger `(click)="simpan(data)"` pada button **simpan**.
+Tambahkan modul Form pada **app.module.ts**
+
+```
+
