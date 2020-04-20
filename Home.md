@@ -827,4 +827,94 @@ Oh iya, jangan lupa tambahkan fungsi trigger `(click)="simpan(data)"` pada butto
 Tambahkan modul Form pada **app.module.ts**
 
 ```
+ ...
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+...
+.
+.
+.
+@NgModule({
+  ...
+  imports: [
+    ...
+    FormsModule,
+    ...
+  ],
+  ...
+})
+export class AppModule { }
+```
+
+#### Membuat List Daftar Alamat Otomatis Diperbarui
+Setelah dialog penambahan data ditampilkan dan pengguna sudah mengisi data lalu menyimpannya, dialog akan ditutup otomatis oleh perintah `this.dialogRef.close(true)`. Tapi setelah dialog tertutup data baru tersebut belum masuk ke daftar alamat. Untuk membuat data secara otomatis diperbarui ketika terdapat pembaruan data, buka file app.component.ts dan sesuaikan kode menjadi seperti dibawah ini:
+
+```
+...
+ buatAlamat()
+  {
+    const dialogRef = this.dialog.open(TambahAlamatComponent, {
+      width: '450px',      
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      this.getData(); // data diambil lagi dari server saat dialog tertutup
+    });
+  }
+ ...
+```
+
+### 9. Menampilkan Data
+Pada tahap ini kita akan menampilkan data detail yang tersimpan di database.
+Langkah pertama adalah mengedit trigger dengan menambahkan parameter
+`item`
+
+```
+...
+ <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="detailAlamat(item)">Detail</button>
+            <button mat-menu-item (click)="editAlamat(item)">Edit</button>
+            <button mat-menu-item (click)="konfirmasiHapus(item)">Delete</button>
+ </mat-menu>
+ ...
+```
+
+Kemudian  sesuaikan kode pada **app.component.ts** sehingga kodenya seperti berikut.
+
+```
+detailAlamat(item)
+  {
+    const dialogRef = this.dialog.open(DetailAlamatComponent, {
+      width: '450px',
+      data:item // tambahan kode
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      console.log('The dialog was closed');     
+    });
+  }
+```
+
+Selanjutnya sesuaikan kode pada **detail-alamat.component.ts** seperti berikut
+
+```
+import { Component, OnInit, Inject } from '@angular/core';
+import {MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
+@Component({
+  selector: 'app-detail-alamat',
+  templateUrl: './detail-alamat.component.html',
+  styleUrls: ['./detail-alamat.component.css'],  
+})
+export class DetailAlamatComponent implements OnInit {
+  constructor(
+    public dialogRef:MatDialogRef<DetailAlamatComponent>,
+    @Inject(MAT_DIALOG_DATA) public data :any
+  ) {}
+  ngOnInit() {
+  }
+}
+```
+
+object `data : any` merupakan varianle yang dapat dibaca pada komponent html.
+
+Kemudian sesuaikan kode pada **detail-alamat.component.html sebagai berikut.
+
+```
 
